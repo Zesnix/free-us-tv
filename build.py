@@ -1,4 +1,4 @@
-"""Build a combined English-only US playlist (Pluto TV, Samsung TV Plus, Plex, Roku)
+"""Build a combined English-only US playlist (Pluto TV, Samsung TV Plus, Plex, Roku, Tubi)
 and one merged TV guide that covers every channel in it.
 
 Runs every 2 hours on GitHub Actions.
@@ -10,10 +10,11 @@ import collections
 import concurrent.futures
 import datetime as dt
 import gzip
-import io
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -26,7 +27,8 @@ SOURCES = [  # (name, playlist file, guide file)
     ("samsung", "samsungtvplus_us", "SamsungTVPlus/us"),
     ("plex", "plex_us", "Plex/all"),  # "all" has guides for more Plex channels
     ("roku", "roku_all", "Roku/all"),
-    ("tubi", "tubi_all", "https://github.com/BuddyChewChew/app-m3u-generator/raw/refs/heads/main/playlists/tubi_epg.xml),
+    ("tubi", "tubi_all",
+     "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/tubi_epg.xml"),
 ]
 
 # The guide link written into the playlist. On GitHub this points at this repo's own epg.xml.gz.
@@ -137,8 +139,22 @@ GUESS = [
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read()
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return r.read()
+        except (urllib.error.URLError, TimeoutError, OSError):
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+
+
+def fetch_guide(guide):
+    """Fetch a guide, whether it is a matthuisman service name or an explicit XML URL."""
+    data = fetch(guide if guide.startswith("http") else EPG.format(guide))
+    if data.startswith(b"\x1f\x8b"):
+        data = gzip.decompress(data)
+    return data
 
 
 def parse_m3u(text):
@@ -314,7 +330,7 @@ def main():
     chan_el = {}                           # channel id -> its <channel> entry
     by_name = {}                           # channel name -> an id that has listings
     for _, _, guide in SOURCES:
-        root = ET.parse(io.BytesIO(gzip.decompress(fetch(EPG.format(guide))))).getroot()
+        root = ET.fromstring(fetch_guide(guide))
         for p in root.iter("programme"):
             progs[p.get("channel")].append(p)
         for ch in root.iter("channel"):
