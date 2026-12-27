@@ -26,6 +26,7 @@ SOURCES = [  # (name, playlist file, guide file)
     ("samsung", "samsungtvplus_us", "SamsungTVPlus/us"),
     ("plex", "plex_us", "Plex/all"),  # "all" has guides for more Plex channels
     ("roku", "roku_all", "Roku/all"),
+    ("tubi", "tubi_all", "Tubi/all"),
 ]
 
 # The guide link written into the playlist. On GitHub this points at this repo's own epg.xml.gz.
