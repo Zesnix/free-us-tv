@@ -14,10 +14,9 @@ ABC News Live
 LiveNOW from FOX
 FOX Weather
 
-[10] Local news (Boston / New York)
-CBS News Boston
-CBS News New York
-News 12 New York
+[10] Local news (Nashville)
+WSMV 4 News
+NewsChannel 5 Nashville
 
 [20] Drama
 CSI

@@ -86,7 +86,9 @@ These are in the first 135 lines of the file:
 | `SOURCES` | Which services to include, in order. When two services have the same channel, the one listed first is kept. Delete a line to drop that service. |
 | `SPANISH_GROUPS`, `SPANISH` | Categories and words used to spot Spanish-language channels. Remove a word to keep channels with that word in their name. To keep all Spanish channels, change the `is_spanish` function so it only says `return False`. Don't empty the word list instead, or every channel gets removed. |
 | `GROUP_MAP` | Renames Samsung and Roku categories to match Pluto's, so each category appears only once. Change the name on the right to group categories your own way. |
-| `GUESS` | Plex doesn't put its channels in categories, so they're sorted by words in their names. The first category that matches wins. Add words to send a channel to a different category. |
+| `GUESS` | Plex and Tubi don't provide useful categories, so their channels are sorted by words in their names. The first category that matches wins. Add words to send a channel to a different category. |
+| `NASHVILLE_LOCAL_NEWS` | Identifies Nashville news channels to keep in Local News. Other channels classified as Local News are left out of the playlist. |
+| `CUSTOM_CHANNELS` | Adds channels missing from the upstream lists. Each entry has a name, channel ID, group and stream URL. Custom channels get a guide entry, but need matching guide data to show a schedule. |
 
 To update more or less often, change the `cron` line (the schedule setting) in [`.github/workflows/update.yml`](.github/workflows/update.yml). `17 */2 * * *` means every 2 hours. Don't go much slower than every 6 hours, or the guide runs out on some channels.
 

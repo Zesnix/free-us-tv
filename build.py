@@ -31,6 +31,12 @@ SOURCES = [  # (name, playlist file, guide file)
      "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/tubi_epg.xml"),
 ]
 
+# (name, channel id, group, stream URL) for channels missing from the upstream lists.
+CUSTOM_CHANNELS = [
+    ("NewsChannel 5 Nashville", "ac-wtvf2", "Local News",
+     "https://apollo.production-public.tubi.io/live/ac-wtvf2.m3u8"),
+]
+
 # The guide link written into the playlist. On GitHub this points at this repo's own epg.xml.gz.
 repo = os.environ.get("GITHUB_REPOSITORY", "YOUR-NAME/free-us-tv")
 EPG_URL = f"https://raw.githubusercontent.com/{repo}/main/epg.xml.gz"
@@ -51,6 +57,10 @@ SPANISH = re.compile(
     r"fiebre|ideas en|latina|latinx|wapa|brazuca|éxitos|exitos|del|de los|sin resolver)\b",
     re.I)
 SPANISH_LETTERS = re.compile(r"[ñáíóú¿¡ç]", re.I)  # é is left out on purpose (Pokémon, Café)
+NASHVILLE_LOCAL_NEWS = re.compile(
+    r"\b(?:wtvf|wsmv|wkrn|wztv|fox\s*17)\b|news\s*channel\s*5|"
+    r"(?=.*\bnashville\b)(?=.*\b(?:news|local|fox|channel)\b)",
+    re.I)
 
 # Rename other services' groups to Pluto's names so each category appears once
 GROUP_MAP = {
@@ -74,11 +84,12 @@ GROUP_MAP = {
     "Shopping": "Entertainment", "Other": "Entertainment",
 }
 
-# Plex puts every channel in one "United States" group, so guess a group from the name.
+# Plex and Tubi don't provide useful categories, so guess a group from the name.
 # First match wins; anything left over goes to Entertainment.
 GUESS = [
     ("Season's Greetings", r"christmas|holiday|xmas"),
-    ("Local News", r"local now|very carolina|wsoc|wxii|wyff"),
+    ("Local News", r"local now|fox local|very carolina|wsoc|wxii|wyff|wfmy|news 12|"
+                   r"kiro|wtvf|news ?channel 5"),
     ("News + Opinion", r"news|euronews|france 24|cheddar|weather|accuweather|bloomberg|politic|cnn|"
                        r"60 minutes|48 hours|today all day|usa today|reuters|yahoo finance|grio|"
                        r"prof g|vice\b|tmz"),
@@ -314,14 +325,28 @@ def main():
                 stats[f"{source} duplicates removed"] += 1
                 continue
             seen.add(norm(n))
-            if source == "plex":
+            if source in {"plex", "tubi"}:
                 g2 = guess_group(n)
             else:
                 g2 = GROUP_MAP.get(g, g) if source != "pluto" else g
+            if NASHVILLE_LOCAL_NEWS.search(n):
+                g2 = "Local News"
+            elif g2 == "Local News":
+                stats[f"{source} non-Nashville local news removed"] += 1
+                continue
             if g2 != g:
                 line = set_attr(line, "group-title", g2)
             keep.append((line, rest))
             stats[f"{source} kept"] += 1
+
+    for channel_name, channel_id, group, url in CUSTOM_CHANNELS:
+        if norm(channel_name) in seen:
+            continue
+        line = (f'#EXTINF:-1 tvg-id="{channel_id}" tvg-name="{channel_name}" '
+                f'group-title="{group}",{channel_name}')
+        seen.add(norm(channel_name))
+        keep.append((line, [url]))
+        stats["custom kept"] += 1
 
     keep.sort(key=lambda x: (attr(x[0], "group-title").lower(), name(x[0]).lower()))
 
