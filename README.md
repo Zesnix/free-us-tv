@@ -2,7 +2,7 @@
 
 A free, English-only US TV playlist for TiviMate, TubPlayer or any other IPTV app (an app that plays live TV from an internet link), plus a matching TV guide (the on-screen schedule of what's on).
 
-It combines **Pluto TV**, **Samsung TV Plus**, **Plex** and **Roku Channel** into about 1,200 channels. Spanish-language channels and duplicates are removed, everything is sorted into one set of categories, and all the guides are merged into one. It updates itself automatically every 2 hours.
+It combines **Pluto TV**, **Samsung TV Plus**, **Plex**, **Roku Channel** and **Tubi** into about 1,200 channels. Spanish-language channels and duplicates are removed, everything is sorted into one set of categories, and all the guides are merged into one. It updates itself automatically every 2 hours.
 
 ## Use it in your player
 
@@ -106,4 +106,4 @@ If you'd rather not edit the files yourself, an AI coding assistant like Claude 
 - Channel lists: [BuddyChewChew/app-m3u-generator](https://github.com/BuddyChewChew/app-m3u-generator)
 - Guides: [matthuisman/i.mjh.nz](https://github.com/matthuisman/i.mjh.nz)
 
-All streams belong to their respective services. This repo only links to them and isn't affiliated with Pluto TV, Samsung, Plex or Roku.
+All streams belong to their respective services. This repo only links to them and isn't affiliated with Pluto TV, Samsung, Plex, Roku or Tubi.
